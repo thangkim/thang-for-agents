@@ -13,6 +13,10 @@ Start cross-repo agent sessions here. This repo holds shared skills and the map 
 
 - Holistics work notes (Obsidian vault, iCloud): `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Thang Holistics`. Write meeting notes, research and plans there. Never put git repos inside it.
 
+## Secrets
+
+- The OmniRoute API key is in `~/.omniroute-key`. Never commit, print or paste it. Read it only inside a command, for example `$(cat ~/.omniroute-key)`. Provider keys stay in the OmniRoute dashboard.
+
 ## Other Repos
 
 ### Anfra
