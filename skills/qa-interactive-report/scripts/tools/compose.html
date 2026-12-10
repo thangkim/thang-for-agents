@@ -1,0 +1,27 @@
+<!doctype html><html><body><canvas id=c></canvas><script>
+window.load = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src + '?t=' + Date.now(); });
+// spec: {src, out, caption?, boxes:[{x,y,w,h,label?,color?}], labels:[{x,y,text}] } coords in px of image
+window.compose = async spec => {
+  const img = await load(spec.src);
+  const c = document.getElementById('c'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  for (const b of spec.boxes || []) {
+    g.strokeStyle = b.color || '#E5484D'; g.lineWidth = b.lw || 2; g.strokeRect(b.x + .5, b.y + .5, b.w, b.h);
+  }
+  for (const l of spec.lines || []) {
+    g.strokeStyle = '#E5484D'; g.lineWidth = 1; g.beginPath(); g.moveTo(l.x1 + .5, l.y1 + .5); g.lineTo(l.x2 + .5, l.y2 + .5); g.stroke();
+  }
+  for (const l of spec.labels || []) {
+    g.font = 'bold 12px -apple-system, sans-serif'; const w = g.measureText(l.text).width + 8;
+    g.fillStyle = '#E5484D'; g.fillRect(l.x, l.y, w, 16); g.fillStyle = '#fff'; g.fillText(l.text, l.x + 4, l.y + 12);
+  }
+  if (spec.caption) {
+    g.font = '16px -apple-system, sans-serif'; const lines = spec.caption.split('\n'); const h = 16 + lines.length * 22;
+    g.fillStyle = 'rgba(17,17,17,.88)'; g.fillRect(0, img.height - h, img.width, h); g.fillStyle = '#fff';
+    lines.forEach((t, i) => g.fillText(t, 16, img.height - h + 28 + i * 22));
+  }
+  const data = c.toDataURL('image/png');
+  const r = await fetch('/save', { method: 'POST', body: JSON.stringify({ name: spec.out, data }) });
+  return spec.out + ' ' + (await r.text());
+};
+</script></body></html>
