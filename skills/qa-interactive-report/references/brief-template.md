@@ -33,6 +33,9 @@ Work folder: `<$QA path>` (call it `$QA`). Your group: `<G>` (<group name>). You
 - For a visual mismatch, make `<ID>-desired.png` from the prototype. Mark the correct spacing with red #E5484D
   1 px lines and small red number labels. See `spacing-reference.png` in the skill references.
   Use `$SKILL/scripts/tools/compose.html` (served by `frame_sink.py`) to draw the marks on the screenshot.
+- **Token names rule:** in box labels and notes on images, name colors, borders, spacing and radii with design-system token names
+  (for example `background-danger-secondary-default`, `border-danger-default`), never raw hex or px values.
+  If no token exists, write the value and add "(no token)".
 - Do not write or edit report HTML, JS or CSS. Your output is the findings.json file and the media files.
 - Video: only for timing, motion or a multi-step flow. Read `$SKILL/references/video.md`. A video must be a real
   recording, never a set of screenshots at 2 fps.

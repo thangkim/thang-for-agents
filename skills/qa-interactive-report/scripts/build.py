@@ -79,8 +79,11 @@ def png_size(path):
 def resolve(group, p):
     if not p:
         return None
-    path = p if os.path.isabs(p) else os.path.join(QA, 'out', group, p)
-    return path if os.path.exists(path) else None
+    # findings.json may hold absolute paths from another work dir; the copy in $QA/out wins.
+    local = os.path.join(QA, 'out', group, os.path.basename(p))
+    if os.path.exists(local):
+        return local
+    return p if os.path.isabs(p) and os.path.exists(p) else None
 
 
 def add_media(group, p):
@@ -96,22 +99,41 @@ def add_media(group, p):
     return key, path
 
 
+def clean_label(s):
+    # Marker numbers are not shown: "1 From master to" -> "From master to". A bare value like "8" stays.
+    return re.sub(r'^\s*\d+(?:-\d+)?\s+(?=\S)', '', s or '')
+
+
 def boxes_html(boxes, view_id, fid, kind_override=None):
     out = []
+    seen = []
+    # Desired images show the target state: every highlight on them is blue (fix).
+    if view_id.endswith('-desired'):
+        kind_override = 'fix'
     for b in boxes:
         k = kind_override or b.get('kind', 'bad')
         x, y, w, h = (float(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
+        label = clean_label(b.get('label'))
+        typ = b.get('type', 'rect')
+        sig = (typ, label, round(x), round(y), round(w), round(h))
+        if sig in seen:
+            continue
+        seen.append(sig)
         lid = b['_lid']
         default = ['%s-c' % fid] if b.get('img', 'app') == 'app' else ['%s-d%d' % (fid, i) for i in range(N_DES.get(fid, 0))]
         links = remap_links(fid, LINKS.get(lid) or b.get('links') or default)
-        LAYERS.append({'id': lid, 'view': view_id, 'type': 'rect', 'kind': k, 'x': x, 'y': y, 'w': w, 'h': h, 'label': b.get('label') or '', 'links': links})
+        LAYERS.append({'id': lid, 'view': view_id, 'type': typ, 'kind': k, 'x': x, 'y': y, 'w': w, 'h': h, 'label': label, 'links': links})
+        if typ == 'text':
+            # layers.js reads a free text layer from a lone tip; its x is the tip center minus 15%.
+            out.append('<span class="tip %s" data-layer-tip="%s" data-links="%s" style="left:%.3f%%;top:%.3f%%">%s</span>' % (k, lid, ' '.join(links), x + 15, y, e(label)))
+            continue
         out.append('<span class="box %s" data-layer="%s" data-links="%s" style="left:%.3f%%;top:%.3f%%;width:%.3f%%;height:%.3f%%"></span>' % (k, lid, ' '.join(links), x, y, w, h))
-        if b.get('label'):
+        if label:
             cx = x + w / 2
             if y + h < 80:
-                out.append('<span class="tip %s down" data-layer-tip="%s" style="left:%.3f%%;top:calc(%.3f%% + 12px)">%s</span>' % (k, lid, cx, y + h, e(b['label'])))
+                out.append('<span class="tip %s down" data-layer-tip="%s" style="left:%.3f%%;top:calc(%.3f%% + 12px)">%s</span>' % (k, lid, cx, y + h, e(label)))
             else:
-                out.append('<span class="tip %s up" data-layer-tip="%s" style="left:%.3f%%;bottom:calc(%.3f%% + 12px)">%s</span>' % (k, lid, cx, 100 - y, e(b['label'])))
+                out.append('<span class="tip %s up" data-layer-tip="%s" style="left:%.3f%%;bottom:calc(%.3f%% + 12px)">%s</span>' % (k, lid, cx, 100 - y, e(label)))
     return ''.join(out)
 
 

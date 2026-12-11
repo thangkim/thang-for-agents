@@ -26,6 +26,20 @@
   var busy = false;
   var hotKey = null;
 
+  /* Desired views show the target state, so every highlight there is blue (fix). */
+  function isDesired(key) { return /-desired$/.test(key || ''); }
+  /* Labels never carry a marker number ("1 From master to" -> "From master to"). A bare value such as "8" stays. */
+  function cleanLabel(s) { return String(s || '').replace(/^\s*\d+(?:-\d+)?\s+(?=\S)/, ''); }
+  function normalize(l) {
+    if (isDesired(l.view)) l.kind = 'fix';
+    l.label = cleanLabel(l.label);
+    return l;
+  }
+  function sameMark(a, b) {
+    return a.view === b.view && a.type === b.type && a.label === b.label &&
+      Math.abs(a.x - b.x) < 1.5 && Math.abs(a.y - b.y) < 1.5 && Math.abs((a.w || 0) - (b.w || 0)) < 1.5 && Math.abs((a.h || 0) - (b.h || 0)) < 1.5;
+  }
+
   function r2(n) { return Math.round(n * 100) / 100; }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function split(s) { return (s || '').split(/\s+/).filter(Boolean); }
@@ -84,14 +98,15 @@
       if (s && s.deleted) return;
       var l = Object.assign({}, defs[id]);
       if (s) KEYS.forEach(function (k) { if (s[k] !== undefined && k !== 'view' && k !== 'type') l[k] = s[k]; });
-      out.push(l);
+      out.push(normalize(l));
     });
     Object.keys(st).forEach(function (id) {
       var s = st[id];
       if (defs[id] || !s || s.deleted || !s.added || !views[s.view]) return;
-      out.push(Object.assign({ id: id, type: 'rect', kind: 'fix', links: [], label: '', tipPos: 'down', hidden: false }, s));
+      out.push(normalize(Object.assign({ id: id, type: 'rect', kind: 'fix', links: [], label: '', tipPos: 'down', hidden: false }, s)));
     });
-    return out;
+    /* Drop exact duplicates (same view, place and label), keep the first. */
+    return out.filter(function (l, i) { return !out.slice(0, i).some(function (o) { return sameMark(o, l); }); });
   }
 
   function linksHidden(l) {
@@ -277,6 +292,7 @@
     if (!v.editing) return;
     var rec = selected && live[selected] && live[selected].l.view === key ? live[selected] : null;
     v.bar.querySelectorAll('[data-kind]').forEach(function (b) {
+      b.hidden = isDesired(key);
       b.disabled = !rec;
       b.setAttribute('aria-pressed', String(!!rec && rec.l.kind === b.dataset.kind));
     });
@@ -588,6 +604,32 @@
     if (img) img.click();
   }
   document.addEventListener('click', forwardClick);
+
+  /* Marks scale with the image. Scale 1 = the image at its full-screen (zoom dialog) width,
+     where labels are 14px. A card image at 40% of that width gets 40% labels. */
+  function fullWidth(v) {
+    var w = v.clientWidth, h = v.clientHeight;
+    return Math.min(window.innerWidth * 0.84, (window.innerHeight * 0.92 - 56) * (w / h));
+  }
+  function scaleView(v) {
+    var w = v.clientWidth, h = v.clientHeight;
+    if (!w || !h) return;
+    var s = inDialog(v) ? 1 : Math.min(1, w / fullWidth(v));
+    v.style.setProperty('--qs', s.toFixed(4));
+  }
+  function scaleAll() { document.querySelectorAll('.view').forEach(scaleView); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function (es) { es.forEach(function (e) { scaleView(e.target); }); });
+    document.querySelectorAll('.view').forEach(function (v) { ro.observe(v); });
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { m.addedNodes.forEach(function (n) {
+        if (n.nodeType !== 1) return;
+        (n.matches('.view') ? [n] : Array.prototype.slice.call(n.querySelectorAll('.view'))).forEach(function (v) { ro.observe(v); });
+      }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  window.addEventListener('resize', scaleAll);
+  scaleAll();
 
   collect();
   Object.keys(views).forEach(setupView);

@@ -62,7 +62,7 @@ Skill files:
 Start one subagent for each group, in parallel, with `model: "sonnet"`. Give each one its `BRIEF-<G>.md`. Each subagent:
 1. Visits each state in the app and in the prototype, at 1440x900.
 2. Checks behavior vs the requirement docs, copy vs prototype, and visuals vs prototype. It gives numbers from `getComputedStyle` and `getBoundingClientRect` ("app 8 px, prototype 12 px").
-3. Saves `<ID>-app.png` and `<ID>-proto.png` in `$QA/out/<G>/`. For a visual mismatch, it also saves `<ID>-desired.png`: the prototype with the correct spacing marked (red #E5484D 1 px lines, small red number labels).
+3. Saves `<ID>-app.png` and `<ID>-proto.png` in `$QA/out/<G>/`. For a visual mismatch, it also saves `<ID>-desired.png`: a CLEAN screenshot of the desired state (the prototype, or the app with DOM edits). Never draw boxes, lines, labels or captions into the pixels (no canvas compose). Every mark goes in `boxes` as an editable vector layer: spacing values become a `rect` around the gap with the value as its label, notes become a `text` box.
 4. Records a video only for timing, motion or multi-step flows (see `references/video.md`).
 5. Writes `$QA/out/<G>/findings.json`.
 
@@ -78,7 +78,7 @@ One array for each group. One object for each finding:
   "current": ["The app accepts HEAD.", "The error text is missing."],
   "desired": ["Refuse HEAD, as the requirement docs say.", "Show the prototype error text: \"...\"."],
   "app_img": "B03-app.png", "proto_img": "B03-proto.png", "desired_img": "B03-desired.png", "video": "B03.mp4",
-  "boxes": [{"img": "app", "x": 6.0, "y": 33.3, "w": 87.0, "h": 5.8, "kind": "bad", "label": "1 HEAD accepted"}] }
+  "boxes": [{"img": "app", "x": 6.0, "y": 33.3, "w": 87.0, "h": 5.8, "kind": "bad", "label": "HEAD accepted"}] }
 ```
 
 - `id`: group letter + 2 digits. Never renumber. Proto comment anchors use the ids.
@@ -88,7 +88,7 @@ One array for each group. One object for each finding:
 - `current`: one statement for each `desired` item, in the same order. The counts must match.
 - `desired`: each item is a string, or `{"text": "...", "spec": "..."}` for a visual item. `spec` is one value on each line, for example `"element: branch field\nwidth: 183px"`. The report shows the spec in place of the text.
 - Text in `desired`, `current` and `steps` can use `**bold**`.
-- `boxes`: highlights in percent of the image size. `img` is `app` or `desired`. `kind` is `bad`, `good` or `fix`. Optional `links`: item ids such as `["B03-d1"]`. Without `links`, an app box links to the Current items, and a desired box links to all Desired items.
+- `boxes`: highlights in percent of the image size. `img` is `app` or `desired`. `type` is `rect` (default) or `text` (a free note; `x`,`y` is its top-left). `kind` is `bad`, `good` or `fix`; every box on a desired image is shown blue (`fix`). Labels carry no marker numbers ("From master to", not "1 From master to"). One mark per area: do not add two boxes for the same thing. Labels scale with the image: 14px when the image is at full-screen width. **Token names:** in `label` and in note text, name colors, borders, spacing and radii with design-system token names (for example `background-danger-secondary-default`, `border-danger-default`), never raw hex or px values. If no token exists, write the value and add "(no token)". Optional `links`: item ids such as `["B03-d1"]`. Without `links`, an app box links to the Current items, and a desired box links to all Desired items.
 - A pass finding has no `desired` and no `desired_img`.
 
 ## 3. Build the report

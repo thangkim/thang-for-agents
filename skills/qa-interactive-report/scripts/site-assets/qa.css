@@ -192,7 +192,13 @@ button.badge:focus-visible{outline:2px solid var(--hui-color-border-highlight-de
 
 .qmark{font-size:0;line-height:0}
 code.qquote{font-family:inherit;font-size:inherit;line-height:inherit;font-weight:inherit;padding:.5px .25rem;border:1px solid var(--hui-color-border-default,#dcdee1);border-radius:4px;background:var(--hui-color-background-default,#fff);color:var(--hui-color-text-default,#2b2d31);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.view .tip{font-size:14px;line-height:18px;padding:6px 10px;--a:6px}
+/* Marks scale with the image: --qs is set by layers.js (1 = full-screen width, labels 14px). */
+.view{--qs:1}
+.view .tip{font-size:calc(14px * var(--qs));line-height:calc(18px * var(--qs));padding:calc(6px * var(--qs)) calc(10px * var(--qs));--a:calc(6px * var(--qs));border-radius:calc(4px * var(--qs))}
+.view .box{border-width:max(1px,calc(2px * var(--qs)))}
+.view .tip.down,.qlayer>.tip.down{top:calc(100% + 12px * var(--qs))}
+.view .tip.up,.qlayer>.tip.up{bottom:calc(100% + 12px * var(--qs))}
+.qlayer>.tip.side{left:calc(100% + 14px * var(--qs))}
 .qlabel{text-transform:capitalize}
 .qtext{white-space:pre-line}
 
