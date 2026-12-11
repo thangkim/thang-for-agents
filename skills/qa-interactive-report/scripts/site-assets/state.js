@@ -11,7 +11,8 @@
   var readOnly = embed || params.get('role') === 'viewer';
   var stateUrl = cfg.stateUrl ? String(cfg.stateUrl).replace(/\/+$/, '') : '';
   var remoteUrl = stateUrl ? stateUrl + '/' + encodeURIComponent(report) + '/' + encodeURIComponent(copy) : '';
-  var lsKey = 'qa:' + report + ':' + copy;
+  // publishId changes on each publish.py run, so a re-deploy starts viewers from the new baked state.
+  var lsKey = 'qa:' + report + ':' + copy + (cfg.publishId ? ':' + cfg.publishId : '');
   var DEBOUNCE = 400, POLL = 5000, TIMEOUT = 3000;
 
   var state = empty();

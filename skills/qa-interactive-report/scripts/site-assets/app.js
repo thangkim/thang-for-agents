@@ -134,8 +134,16 @@
     fold.addEventListener('click', () => setFold(!body.classList.contains('qa-collapsed')));
     header.prepend(fold);
     header.classList.add('qhead');
+    // Toggle on every click, including fast repeats. Ignore only real drags (text selection).
+    let down = null;
+    header.addEventListener('mousedown', e => {
+      down = { x: e.clientX, y: e.clientY };
+      if (e.detail > 1) e.preventDefault();
+    });
     header.addEventListener('click', e => {
-      if (e.target.closest('button, a, input, select, label') || String(getSelection())) return;
+      if (e.target.closest('button, a, input, select, label')) return;
+      const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4;
+      if (moved) return;
       setFold(!body.classList.contains('qa-collapsed'));
     });
     setFold(loadCollapsed().has(card.id));
@@ -599,15 +607,36 @@
 
   function buildTopBar() {
     const host = $('.filterbar') || $('header.top') || document.body;
+    // Card headers stick below the sticky top bar; keep the offset in sync with its height.
+    const topBar = $('.filterbar'); // .top is display:contents; the filterbar is the sticky element
+    if (topBar && window.ResizeObserver) {
+      const setTop = () => document.documentElement.style.setProperty('--qtop-h', topBar.offsetHeight + 'px');
+      new ResizeObserver(setTop).observe(topBar);
+      setTop();
+      // Mark headers that are pinned, so they can draw the card's top and side borders.
+      let raf = 0;
+      const markStuck = () => {
+        raf = 0;
+        const y = topBar.offsetHeight + 0.5;
+        $$('main .card > header').forEach(h => {
+          const r = h.getBoundingClientRect();
+          h.classList.toggle('qstuck', r.top <= y && r.bottom > 0 && h.parentElement.getBoundingClientRect().top < r.top - 0.5);
+        });
+      };
+      const queue = () => { if (!raf) raf = requestAnimationFrame(markStuck); };
+      addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', queue);
+      queue();
+    }
     const copy = document.createElement('span');
     copy.className = 'qcopy';
     copy.textContent = ` Copy: ${QAState.copy}` + (readOnly ? ' (read only)' : '');
     ($('header.top > p') || host).appendChild(copy);
 
-    const hd = btn('', 'qbtn');
+    const hd = btn('', 'qbtn qtertiary');
     const syncHd = () => {
       hd.setAttribute('aria-pressed', String(hideDone));
-      hd.innerHTML = (hideDone ? EYE_OFF_SVG : EYE_SVG) + '<span>Hide done</span>';
+      hd.innerHTML = (hideDone ? EYE_SVG : EYE_OFF_SVG) + '<span>' + (hideDone ? 'Show done' : 'Hide done') + '</span>';
     };
     try { hideDone = localStorage.getItem(HIDE_KEY) === '1'; } catch (e) {}
     syncHd();
@@ -620,7 +649,7 @@
     host.insertBefore(hd, $('.count', host));
 
     const ex = btn('', 'qbtn qicon');
-    ex.innerHTML = DOWNLOAD_SVG;
+    ex.innerHTML = UPLOAD_SVG;
     ex.dataset.tip = 'Export state: download your checks, cancels and priorities as a JSON file. Use it as a backup or to send to an engineer.';
     ex.setAttribute('aria-label', 'Export state');
     ex.addEventListener('click', () => {
@@ -637,7 +666,7 @@
     io.appendChild(ex);
 
     const im = btn('', 'qbtn qicon');
-    im.innerHTML = UPLOAD_SVG;
+    im.innerHTML = DOWNLOAD_SVG;
     im.dataset.tip = 'Import state: load a saved JSON file. It replaces your current checks, cancels, priorities and highlights.';
     im.setAttribute('aria-label', 'Import state');
     const file = document.createElement('input');
@@ -675,9 +704,13 @@
     const b = document.createElement('div');
     b.className = 'qembed';
     b.setAttribute('role', 'note');
-    b.append('Comment view. Proto shows the latest saved state. Check or edit items at ');
+    const published = !!(window.QA_CONFIG && window.QA_CONFIG.published);
+    b.append(published
+      ? 'Read-only view. To check or edit items, open the report in its own tab: '
+      : 'Comment view. Proto shows the latest saved state. Check or edit items at ');
     const a = document.createElement('a');
-    const local = (window.QA_CONFIG && window.QA_CONFIG.localUrl) || 'http://127.0.0.1:4322/';
+    const local = published ? location.href.split('#')[0]
+      : (window.QA_CONFIG && window.QA_CONFIG.localUrl) || 'http://127.0.0.1:4322/';
     a.href = local;
     a.target = '_blank';
     a.rel = 'noopener';
@@ -715,26 +748,4 @@
   });
   addEventListener('scroll', () => { b.hidden = scrollY < 400; }, { passive: true });
   document.body.appendChild(b);
-})();
-
-(() => {
-  const bar = document.querySelector('.filterbar');
-  if (!bar) return;
-  new ResizeObserver(() => {
-    document.documentElement.style.setProperty('--qa-bar-h', bar.offsetHeight + 'px');
-  }).observe(bar);
-})();
-
-(() => {
-  let queued = false;
-  const update = () => {
-    queued = false;
-    document.querySelectorAll('main .card>header.qhead').forEach(h => {
-      const moved = h.getBoundingClientRect().top - h.parentElement.getBoundingClientRect().top;
-      h.classList.toggle('qa-stuck', moved > 22);
-    });
-  };
-  addEventListener('scroll', () => {
-    if (!queued) { queued = true; requestAnimationFrame(update); }
-  }, { passive: true });
 })();

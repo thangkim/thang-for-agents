@@ -10,7 +10,7 @@ Compare a feature in the running app with its requirement docs and prototype. Th
 `$SKILL` below means the folder of this SKILL.md. `$QA` means the work folder of one QA run.
 
 Skill files:
-- `scripts/`: `build.py`, `server.py`, `inline.py`, `bake.py`, `rounds.py`, `report-template.html`, `site-assets/`, `tools/frame_sink.py`, `tools/compose.html`.
+- `scripts/`: `build.py`, `server.py`, `inline.py`, `publish.py`, `bake.py`, `rounds.py`, `report-template.html`, `site-assets/`, `tools/frame_sink.py`, `tools/compose.html`.
 - `references/brief-template.md`: the brief for each QA subagent.
 - `references/video.md`: how to record a real video.
 - `references/spec.md`: the contract for ids, markup, `report.json` and state. Only for a person who changes the skill.
@@ -25,7 +25,7 @@ Skill files:
 - **Deploy:** only after the user confirms.
 - **Ports:** do not touch port 4321 (the reference report). The report server uses 4322 by default.
 - **Python:** run all scripts with `python3 -I "$SKILL/scripts/<script>.py"`, from `$QA`. Put scratch files in `$TMPDIR`.
-- **Sandbox:** the sandbox hides other processes. `ps`, `lsof` and `kill` need the sandbox off. `npx` needs `npm_config_cache=$TMPDIR/npmcache`.
+- **Sandbox:** the sandbox hides other processes. `ps`, `lsof` and `kill` need the sandbox off. `npx` needs `npm_config_cache=$TMPDIR/npmcache`. `proto deploy` needs the sandbox off (the sandbox breaks its TLS check to GitHub).
 
 ## 0. Setup check (always first)
 
@@ -104,8 +104,8 @@ One array for each group. One object for each finding:
    - **Highlights:** editable layers (shapes and text) that scale with zoom.
    - **Status:** a click on the status badge changes it. "Cancelled" is also a status. The filter bar shows a "Cancelled N" filter when N > 0.
    - **Sources:** the subtitle links to the requirement docs and the prototype.
-   - **Sticky header:** while you scroll a card, its header (title, id, priority, status) stays below the filter bar.
-   - **Top bar:** Export state and Import state buttons next to the title. A "Back to top" button.
+   - **Sticky header:** while you scroll a card, its header (title, id, priority, status) stays below the filter bar. It has 12 px top and bottom padding, a white background, rounded top corners and the card top and side borders. A fast click on the header expands or collapses the card each time. Highlights stay below the header. The filter bar has 12 px top and bottom padding. An expanded card has 12 px top and 24 px bottom padding. A collapsed card has 12 px top and bottom padding. "Hide done" shows an open eye with "Show done" when done cards are hidden, and a slashed eye with "Hide done" when they are shown.
+   - **Top bar:** Export state (up arrow) and Import state (down arrow) buttons next to the title. Their tooltips show above all other layers. "Hide done" is a tertiary button. A "Back to top" button.
    - **Layer toolbar:** icon buttons with shortcuts: R adds a rectangle, T adds text, D or Delete removes, Enter is Done.
    - **Pass:** no Desired box. Collapsible Why it matters, Steps and Current, in this order.
    - **Video:** plays, and shows the highlight and the "Expected / Actual" caption.
@@ -118,14 +118,23 @@ One array for each group. One object for each finding:
 4. Fix each comment in your data (not in the report files), rebuild, run `inline.py` again, and reply: `proto comment reply --local ./review <n> "<text>" --agent claude`.
 5. The user checks and cancels items at http://127.0.0.1:4322/. The proto view is read-only and shows the last saved state.
 
-## 5. Send to an engineer (only after the user confirms)
+## 5. Publish and share (only after the user confirms)
 
-1. Ask the user for the engineer copy name and the access list.
-2. Run `python3 -I "$SKILL/scripts/bake.py" --from owner --to <engineer copy>`. It puts the user's checks, cancels, priorities and layer edits into `site/state/<engineer copy>.json`.
-3. Deploy with proto. Give access by role: viewer, commenter or editor, by Holistics email or org access.
-4. Give the engineer the link with `?copy=<engineer copy>`. Their marks change only their copy.
+Use this to share the report with people who cannot open http://127.0.0.1:4322/: an engineer, a PM, a stakeholder.
 
-The deploy step and the engineer copy were not run end to end yet. Check each step and tell the user what works.
+How the published report works:
+- It is a static copy. It has no state server, so it shows the user's state at publish time (checks, cancels, priorities, status changes and highlight edits).
+- Each viewer's edits stay only in their own browser. Other people do not see them, and the user does not see them. A viewer can send edits back with Export state. The user loads that file with Import state at http://127.0.0.1:4322/.
+- Later edits at http://127.0.0.1:4322/ do not appear on the link. Publish and deploy again (steps 2 and 4). Each publish resets the viewers' local edits to the new state.
+
+Steps:
+1. Ask the user: the app name, who gets access, and the copy names (for example `owner,eng`).
+2. From `$QA`, run `python3 -I "$SKILL/scripts/publish.py" --from owner --copies <copies>`. It writes `publish/`. Deploy `publish/`, never `site/` (it saves to the local server) or `review/` (it is read-only).
+3. Run `proto deploy publish --name <app> --sso --dry-run -m "<title>"`. Check the size (limit 100 MB) and the app name.
+4. Run the same command without `--dry-run`. `--sso` lets in only Holistics people you share with. If proto says sso is not live, ask the user before you use `--password` in its place. Give access with `proto share add <app> <email> --role viewer` (or `@holistics.io` for everyone at Holistics).
+5. Give the links:
+   - Editable: `https://<app>.pages.holistics.dev/` (copy `owner`), or `/?copy=eng` for a named copy.
+   - Read-only: add `role=viewer`, for example `/?role=viewer`.
 
 ## 6. New QA round
 
