@@ -6,7 +6,7 @@
 --hui-border-default:#dcdee1;--hui-border-highlight:#a8cefe;--hui-bg-base:#f4f4f6;--hui-bg-interactive:#ecedef;--hui-bg-interactive-highlight:#d7e8ff;
 --hui-bg-danger:#e82025;--hui-bg-highlight:#1676dc;--hui-bg-success:#188756}
 .badge{border-radius:4px!important;font-size:12px;line-height:16px;font-weight:500;padding:2px 8px 2px 6px}
-.badge.s-fail{background:#feded9;color:#9b1115}.badge.s-partial{background:#fae0d0;color:#8f4a0e}.badge.s-pass{background:#d3eedd;color:#0e623d}.badge.s-blocked{background:#ecedef;color:#525459}
+.badge.s-fail{background:#feded9;color:#9b1115}.badge.s-partial{background:#fae0d0;color:#8f4a0e}.badge.s-pass{background:#d3eedd;color:#0e623d}.badge.s-blocked{background:#ecedef;color:#525459}.badge.s-review{background:#e1e8fd;color:#2a3f9e}
 .cid{font-size:12px;line-height:16px;font-weight:500;padding:2px 6px;border-radius:4px}
 
 *{box-sizing:border-box}
@@ -103,6 +103,7 @@ h1{font-size:1rem;line-height:1.5rem;font-weight:500;color:var(--hui-color-text-
 .filterbar button[data-st="partial"] .sic{color:var(--hui-color-icon-warning-default)}
 .filterbar button[data-st="pass"] .sic{color:var(--hui-color-icon-success-default)}
 .filterbar button[data-st="blocked"] .sic{color:var(--hui-color-icon-weak)}
+.filterbar button[data-st="review"] .sic{color:var(--hui-color-icon-highlight-default,#3f5fd3)}
 .filterbar button[aria-pressed="true"] .sic{color:currentColor}
 .filterbar .selwrap{position:relative;display:inline-flex}
 .filterbar .selwrap::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:1.5px solid var(--hui-color-icon-weak);border-bottom:1.5px solid var(--hui-color-icon-weak);transform:rotate(45deg);pointer-events:none}
@@ -126,6 +127,7 @@ h1{font-size:1rem;line-height:1.5rem;font-weight:500;color:var(--hui-color-text-
 .badge.s-partial{background:var(--hui-color-background-interactive-warning-default);color:var(--hui-color-text-warning-button)}
 .badge.s-pass{background:var(--hui-color-background-interactive-success-default);color:var(--hui-color-text-success-button)}
 .badge.s-blocked{background:var(--hui-color-background-interactive-default);color:var(--hui-color-text-default)}
+.badge.s-review{background:var(--hui-color-background-interactive-highlight-default,#e1e8fd);color:var(--hui-color-text-highlight-button,#2a3f9e)}
 .badge .sic{width:.75rem;height:.75rem;flex:none;fill:none;stroke:none}
 
 /* Collapsible: HCollapsibleSection md, collapsed and expanded states */

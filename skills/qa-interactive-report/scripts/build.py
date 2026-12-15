@@ -19,7 +19,7 @@ except (OSError, ValueError):
     CUR_SPLIT = {}
 CURS = {}
 N_DES = {}
-STATUS_ALIAS = {'partly': 'partial', 'not tested': 'blocked'}
+STATUS_ALIAS = {'partly': 'partial', 'not tested': 'blocked', 'needs review': 'review'}
 
 
 def cur_points(f, n_desired):
@@ -53,13 +53,20 @@ def remap_links(fid, links):
     return out
 
 GROUPS = CFG['groups']
-LABEL = {'fail': 'Fail', 'partial': 'Partly works', 'pass': 'Pass', 'blocked': 'Not tested'}
-COLOR = {'fail': '#c71a1e', 'partial': '#a45512', 'pass': '#127147', 'blocked': '#74767b'}
+LABEL = {'fail': 'Fail', 'partial': 'Partly works', 'pass': 'Pass', 'blocked': 'Not tested', 'review': 'Needs review'}
+COLOR = {'fail': '#c71a1e', 'partial': '#a45512', 'pass': '#127147', 'blocked': '#74767b', 'review': '#3f5fd3'}
+
+
+REVIEW_SVG = ('<svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/>'
+              '<path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .8-1 1.5v.2" stroke="var(--hui-color-icon-white,#fff)" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+              '<circle cx="12" cy="16.6" r="1.1" fill="var(--hui-color-icon-white,#fff)"/></svg>')
 
 
 def svg_for(st):
     m = re.search(r'<span class="badge s-%s">(<svg.*?</svg>)' % st, REF, re.S)
-    return m.group(1) if m else ''
+    if m:
+        return m.group(1)
+    return REVIEW_SVG if st == 'review' else ''
 
 
 CHECK_SVG = re.search(r'<span class="mbox">(<svg.*?</svg>)', REF, re.S).group(1)
@@ -240,7 +247,7 @@ def main():
     pre = pre.replace('</style>', '.vidtag{font-size:11px;color:#74767b}</style>', 1)
 
     bar = '<button type="button" data-st="all" aria-pressed="true">All</button>'
-    for st in ('fail', 'partial', 'pass', 'blocked'):
+    for st in ('fail', 'partial', 'review', 'pass', 'blocked'):
         bar += '<button type="button" data-st="%s" aria-pressed="false" style="--sc:%s">%s%s %d</button>' % (st, COLOR[st], svg_for(st), LABEL[st], counts[st])
     bar += ('<button type="button" data-st="cancelled" aria-pressed="false" hidden>'
             '<svg class="sic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/>'

@@ -526,7 +526,7 @@
 
   /* ---------------- status ---------------- */
 
-  const STATUSES = { fail: 'Fail', partial: 'Partly works', pass: 'Pass', blocked: 'Not tested', cancelled: 'Cancelled' };
+  const STATUSES = { fail: 'Fail', partial: 'Partly works', review: 'Needs review', pass: 'Pass', blocked: 'Not tested', cancelled: 'Cancelled' };
   const statusIcon = {};
 
   const statusOf = art => {

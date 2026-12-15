@@ -82,7 +82,7 @@ One array for each group. One object for each finding:
 ```
 
 - `id`: group letter + 2 digits. Never renumber. Proto comment anchors use the ids.
-- `status`: `fail`, `partial`, `pass` or `blocked` (could not test, say why in `current`).
+- `status`: `fail`, `partial`, `review`, `pass` or `blocked`. `review` is for a case that looks suspicious or unclear. A developer must examine it before it counts as pass or fail. `blocked` means could not test (say why in `current`).
 - `kind`: `behavior`, `visual` or `copy`.
 - `priority`: P1 blocks the user or loses data. P2 is wrong behavior or a large visual gap. P3 is a small visual or copy gap. P4 is polish or a pass.
 - `current`: one statement for each `desired` item, in the same order. The counts must match.
