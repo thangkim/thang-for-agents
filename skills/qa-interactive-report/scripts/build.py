@@ -247,7 +247,7 @@ def main():
     pre = pre.replace('</style>', '.vidtag{font-size:11px;color:#74767b}</style>', 1)
 
     bar = '<button type="button" data-st="all" aria-pressed="true">All</button>'
-    for st in ('fail', 'partial', 'review', 'pass', 'blocked'):
+    for st in ('fail', 'partial', 'pass', 'review', 'blocked'):
         bar += '<button type="button" data-st="%s" aria-pressed="false" style="--sc:%s">%s%s %d</button>' % (st, COLOR[st], svg_for(st), LABEL[st], counts[st])
     bar += ('<button type="button" data-st="cancelled" aria-pressed="false" hidden>'
             '<svg class="sic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/>'

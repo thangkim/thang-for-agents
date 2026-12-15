@@ -526,7 +526,7 @@
 
   /* ---------------- status ---------------- */
 
-  const STATUSES = { fail: 'Fail', partial: 'Partly works', review: 'Needs review', pass: 'Pass', blocked: 'Not tested', cancelled: 'Cancelled' };
+  const STATUSES = { fail: 'Fail', partial: 'Partly works', pass: 'Pass', review: 'Needs review', blocked: 'Not tested', cancelled: 'Cancelled' };
   const statusIcon = {};
 
   const statusOf = art => {
@@ -587,7 +587,7 @@
       const b = btn('', 'qmopt qpriopt');
       b.setAttribute('role', 'menuitemradio');
       b.setAttribute('aria-checked', String(st === cur));
-      b.innerHTML = `<span class="badge s-${st}">${statusIcon[st] || ''}${STATUSES[st]}</span>${st === art.dataset.st0 ? '<span class="qpridef">default</span>' : ''}`;
+      b.innerHTML = `<span class="badge s-${st}">${statusIcon[st] || ''}${STATUSES[st]}</span>`;
       b.addEventListener('click', () => {
         closeMenu(true);
         QAState.setItem(art.dataset.fid, { status: st });
